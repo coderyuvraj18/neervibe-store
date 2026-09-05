@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop Manager Dashboard — NeerVibe Admin</title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="icon" type="image/x-icon" href="/images/ref_img_1.png">
+</head>
+<body class="admin-body">
+
+  <header class="admin-header">
+    <div style="display: flex; align-items: center; gap: 1rem;">
+      <a href="/admin/dashboard.html" class="logo" style="display:flex; align-items:center; gap:0.5rem;">
+        <img src="/images/ref_img_1.png" alt="Logo" style="height: 32px;">
+        NeerVibe Admin
+      </a>
+      <span class="badge badge-success" style="font-size: 0.75rem;">Live Store</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 1rem;">
+      <button onclick="exportOrdersCSV()" class="btn btn-sm btn-primary" style="background: var(--color-accent); color: #FFFFFF; font-weight: 700; border: none; padding: 0.5rem 1rem;">
+        📥 Export Orders (CSV)
+      </button>
+      <a href="/index.html" target="_blank" style="color: #A3B18A; font-size: 0.9rem;">↗ View Online Storefront</a>
+      <button onclick="logoutAdmin()" class="btn btn-sm btn-outline" style="color: #FFFFFF; border-color: rgba(255,255,255,0.3);">Sign Out</button>
+    </div>
+  </header>
+
+  <div class="admin-container">
+    
+    <!-- Top Summary Metrics Grid -->
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="title">Today's Revenue</div>
+        <div id="stat-today-rev" class="value">₹0</div>
+      </div>
+      <div class="metric-card">
+        <div class="title">This Month's Revenue</div>
+        <div id="stat-month-rev" class="value">₹0</div>
+      </div>
+      <div class="metric-card">
+        <div class="title">Total Revenue</div>
+        <div id="stat-total-rev" class="value">₹0</div>
+      </div>
+      <div class="metric-card">
+        <div class="title">Total Orders</div>
+        <div id="stat-total-orders" class="value">0</div>
+      </div>
+    </div>
+
+    <!-- Fulfillment Status Breakdown Pills -->
+    <div class="status-pill-grid">
+      <div class="status-pill">
+        <span>⏳ Pending Processing</span>
+        <strong id="stat-pending-orders" style="color:#D97706; font-size:1.2rem;">0</strong>
+      </div>
+      <div class="status-pill">
+        <span>📦 Packed</span>
+        <strong id="stat-packed-orders" style="color:#2563EB; font-size:1.2rem;">0</strong>
+      </div>
+      <div class="status-pill">
+        <span>🚚 Shipped</span>
+        <strong id="stat-shipped-orders" style="color:#7C3AED; font-size:1.2rem;">0</strong>
+      </div>
+      <div class="status-pill">
+        <span>✅ Delivered</span>
+        <strong id="stat-delivered-orders" style="color:#16A34A; font-size:1.2rem;">0</strong>
+      </div>
+    </div>
+
+    <!-- Product Catalog Management Section -->
+    <div class="admin-card">
+      <div class="table-toolbar">
+        <div>
+          <h3 style="font-family: var(--font-serif); font-size: 1.35rem; color: var(--color-primary-dark);">
+            Product Catalog Management
+          </h3>
+          <p style="font-size: 0.85rem; color: var(--color-text-muted);">
+            Add new juices or formulations, edit prices, descriptions, images, nutrition facts, and control store availability.
+          </p>
+        </div>
+        <button onclick="openProductModal()" class="btn btn-primary btn-sm" style="padding: 0.7rem 1.25rem;">
+          + Add New Product
+        </button>
+      </div>
+
+      <div style="overflow-x: auto;">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Image</th>
+              <th>Product Title & Subtitle</th>
+              <th>Price (MRP)</th>
+              <th>Product Size</th>
+              <th>Stock Inventory</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="admin-catalog-tbody">
+            <!-- Dynamically loaded via admin.js -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; align-items: start;">
+      
+      <!-- Orders List Card -->
+      <div class="admin-card">
+        <div class="table-toolbar">
+          <h3 style="font-family: var(--font-serif); font-size: 1.35rem; color: var(--color-primary-dark);">
+            Customer Orders
+          </h3>
+          <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+            <input type="text" id="order-search-input" onkeyup="loadOrdersTable()" placeholder="Search by customer name, order #..." class="search-input" style="width: 200px;">
+            <select id="status-filter" onchange="loadOrdersTable()" class="select-input">
+              <option value="">All Fulfillment Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="Packed">Packed</option>
+              <option value="Shipped">Shipped</option>
+              <option value="Delivered">Delivered</option>
+            </select>
+            <button onclick="exportOrdersCSV()" class="btn btn-secondary btn-sm" style="background: var(--color-primary); color: #FFFFFF; font-weight: 700; padding: 0.65rem 1rem;">
+              📥 Export Orders (CSV)
+            </button>
+          </div>
+        </div>
+
+        <div style="overflow-x: auto;">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Order # & Date</th>
+                <th>Customer</th>
+                <th>Address</th>
+                <th>Items Ordered</th>
+                <th>Amount</th>
+                <th>Payment</th>
+                <th>Fulfillment Action</th>
+              </tr>
+            </thead>
+            <tbody id="admin-orders-tbody">
+              <!-- Dynamically populated via admin.js -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Quick Stock Overview Card -->
+      <div class="admin-card">
+        <h3 style="font-family: var(--font-serif); font-size: 1.35rem; color: var(--color-primary-dark); margin-bottom: 1.25rem;">
+          Stock Inventory Levels
+        </h3>
+        <p style="font-size: 0.875rem; color: var(--color-text-muted); margin-bottom: 1.5rem;">
+          Update product stock directly. A low-stock warning alert is triggered automatically when stock drops below 20 units.
+        </p>
+
+        <div id="stock-levels-container">
+          <!-- Dynamically populated via admin.js -->
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Add / Edit Product Modal Dialog -->
+  <div id="product-modal-overlay" class="modal-overlay" onclick="closeProductModalOnBackdrop(event)">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-product-title" class="modal-title">Add New Product</h3>
+        <button onclick="closeProductModal()" class="close-cart-btn">&times;</button>
+      </div>
+
+      <form id="product-form" onsubmit="handleProductFormSubmit(event)">
+        <input type="hidden" id="form-product-id" value="">
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div>
+            <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem;">Product Title *</label>
+            <input type="text" id="form-product-title" required placeholder="e.g. Pure Giloy Juice" class="search-input" style="width: 100%;">
+          </div>
+          <div>
+            <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem;">Subtitle / Short Tagline</label>
+            <input type="text" id="form-product-subtitle" placeholder="e.g. Natural Immunity & Fever Shield" class="search-input" style="width: 100%;">
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div>
+            <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem;">Selling Price (₹) *</label>
+            <input type="number" step="1" id="form-product-price" required placeholder="299" class="search-input" style="width: 100%;">
+          </div>
+          <div>
+            <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem;">MRP (₹)</label>
+            <input type="number" step="1" id="form-product-mrp" placeholder="399" class="search-input" style="width: 100%;">
+          </div>
+          <div>
+            <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem;">Bottle Size *</label>
+            <input type="text" id="form-product-size" required placeholder="500 ml" class="search-input" style="width: 100%;">
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div>
+            <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem;">Initial Stock Units *</label>
+            <input type="number" id="form-product-stock" required value="100" min="0" class="search-input" style="width: 100%;">
+          </div>
+          <div>
+            <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem;">Product Image File / URL *</label>
+            <div style="display: flex; gap: 0.5rem; align-items: center;">
+              <input type="file" id="form-product-file" accept="image/*" onchange="uploadImageFile(this)" style="font-size: 0.8rem; width: 100%;">
+            </div>
+            <input type="hidden" id="form-product-image-url" value="/images/ref_img_2.jpg">
+          </div>
+        </div>
+
+        <!-- Image Preview Box -->
+        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; background: #F8FAFC; padding: 0.75rem; border-radius: var(--radius-sm);">
+          <img id="form-img-preview" src="/images/ref_img_2.jpg" alt="Preview" class="product-img-preview">
+          <div style="font-size: 0.85rem; color: var(--color-text-muted);">
+            <strong style="display: block; color: var(--color-primary-dark);">Selected Image Preview</strong>
+            Upload a photo of your new product bottle or pack.
+          </div>
+        </div>
+
+        <div style="margin-bottom: 1rem;">
+          <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem;">Product Description *</label>
+          <textarea id="form-product-description" required rows="3" placeholder="Describe the organic sourcing, cold-pressed extraction, and health benefits..." class="search-input" style="width: 100%; font-family: inherit;"></textarea>
+        </div>
+
+        <div style="margin-bottom: 1rem;">
+          <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem;">Key Health Benefits (One per line)</label>
+          <textarea id="form-product-benefits" rows="3" placeholder="100% Pure & Cold-Pressed&#10;Boosts Immunity & Metabolism&#10;Zero Added Water or Sugar" class="search-input" style="width: 100%; font-family: inherit;"></textarea>
+        </div>
+
+        <div style="margin-bottom: 1.5rem;">
+          <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem;">Nutrition Information (Per 100ml — Format: Key: Value, one per line)</label>
+          <textarea id="form-product-nutrition" rows="3" placeholder="Energy: 24 kcal&#10;Vitamin C: 600 mg&#10;Carbohydrates: 5.2 g&#10;Added Sugar: 0.0 g" class="search-input" style="width: 100%; font-family: inherit;"></textarea>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 1rem;">
+          <button type="button" onclick="closeProductModal()" class="btn btn-outline btn-sm">Cancel</button>
+          <button type="submit" id="save-product-btn" class="btn btn-primary btn-sm">Save Product to Store</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/admin.js"></script>
+</body>
+</html>

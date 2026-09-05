@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Secure Checkout — NeerVibe Organic Wellness</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" type="image/x-icon" href="/images/ref_img_1.png">
+  <!-- Razorpay Checkout SDK -->
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body style="background-color: var(--color-surface-soft);">
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container">
+      <a href="/index.html" class="brand-logo">
+        <img src="/images/ref_img_1.png" alt="NeerVibe Logo" style="height: 42px;">
+        Neer<span>Vibe</span>
+      </a>
+      <div style="font-size: 0.9rem; font-weight: 600; color: var(--color-primary);">
+        🔒 256-Bit SSL Encrypted Checkout
+      </div>
+    </div>
+  </header>
+
+  <div class="container" style="max-width: 1100px; padding: 3rem 1.5rem;">
+    <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 2.5rem; align-items: start;">
+      
+      <!-- Customer Shipping Address Form -->
+      <div style="background: var(--color-surface); padding: 2rem; border-radius: var(--radius-lg); border: 1px solid var(--color-border); box-shadow: var(--shadow-sm);">
+        <h2 style="font-size: 1.5rem; color: var(--color-primary-dark); margin-bottom: 1.5rem; border-bottom: 1px solid var(--color-border); padding-bottom: 0.75rem;">
+          1. Shipping Address & Contact Details
+        </h2>
+
+        <form id="checkout-shipping-form">
+          <div style="display: grid; grid-template-columns: 1fr; gap: 1.25rem;">
+            <div>
+              <label style="display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: 0.4rem;">Full Name *</label>
+              <input type="text" name="customer_name" required placeholder="e.g. Ananya Sharma" class="search-input" style="width: 100%;">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div>
+                <label style="display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: 0.4rem;">Email Address *</label>
+                <input type="email" name="customer_email" required placeholder="ananya@example.com" class="search-input" style="width: 100%;">
+              </div>
+              <div>
+                <label style="display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: 0.4rem;">Phone Number (for Delivery SMS) *</label>
+                <input type="tel" name="customer_phone" required placeholder="9876543210" pattern="[0-9]{10}" title="Please enter a valid 10-digit mobile number" class="search-input" style="width: 100%;">
+              </div>
+            </div>
+
+            <div>
+              <label style="display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: 0.4rem;">Street Address / Flat No / Building *</label>
+              <input type="text" name="address_line1" required placeholder="Flat 402, Green Acre Apartments, MG Road" class="search-input" style="width: 100%;">
+            </div>
+
+            <div>
+              <label style="display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: 0.4rem;">Landmark / Area (Optional)</label>
+              <input type="text" name="address_line2" placeholder="Near City Mall" class="search-input" style="width: 100%;">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+              <div>
+                <label style="display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: 0.4rem;">City *</label>
+                <input type="text" name="city" required placeholder="Bengaluru" class="search-input" style="width: 100%;">
+              </div>
+              <div>
+                <label style="display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: 0.4rem;">State *</label>
+                <input type="text" name="state" required placeholder="Karnataka" class="search-input" style="width: 100%;">
+              </div>
+              <div>
+                <label style="display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: 0.4rem;">PIN Code *</label>
+                <input type="text" name="pincode" required placeholder="560001" pattern="[0-9]{6}" title="6-digit pincode" class="search-input" style="width: 100%;">
+              </div>
+            </div>
+
+            <button type="submit" id="place-order-btn" class="btn btn-primary btn-full" style="padding: 1.1rem; font-size: 1.1rem; margin-top: 1rem;">
+              🔒 Pay Securely with Razorpay
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Order Summary Card -->
+      <div style="background: var(--color-surface); padding: 2rem; border-radius: var(--radius-lg); border: 1px solid var(--color-border); box-shadow: var(--shadow-sm);">
+        <h2 style="font-size: 1.5rem; color: var(--color-primary-dark); margin-bottom: 1.5rem; border-bottom: 1px solid var(--color-border); padding-bottom: 0.75rem;">
+          Order Summary
+        </h2>
+
+        <div id="checkout-items-summary">
+          <!-- Dynamically filled by checkout.js -->
+        </div>
+
+        <div style="border-top: 1px solid var(--color-border); padding-top: 1rem; margin-top: 1rem;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.95rem;">
+            <span>Subtotal</span>
+            <span id="checkout-subtotal">₹0.00</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.75rem; font-size: 0.95rem;">
+            <span>Delivery Fee</span>
+            <span id="checkout-shipping">₹0.00</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 1.25rem; font-weight: 700; color: var(--color-primary-dark); border-top: 1px solid var(--color-border); padding-top: 0.75rem;">
+            <span>Total Payable</span>
+            <span id="checkout-total">₹0.00</span>
+          </div>
+        </div>
+
+        <div style="margin-top: 1.5rem; background: var(--color-surface-soft); padding: 1rem; border-radius: var(--radius-sm); font-size: 0.825rem; color: var(--color-text-muted);">
+          ⚡ Supports UPI (Google Pay, PhonePe, Paytm), Credit & Debit Cards, NetBanking, and Wallets via Razorpay.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script src="/js/checkout.js"></script>
+</body>
+</html>
