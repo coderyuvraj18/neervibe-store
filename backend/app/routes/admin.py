@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File
 from fastapi.responses import Response
+from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 from datetime import datetime, date
@@ -19,7 +20,7 @@ from ..schemas import (
     OrderSchema, StatusUpdateInput, StockUpdateInput,
     ProductCreateInput, ProductUpdateInput, ProductSchema
 )
-from ..auth import verify_password, hash_password, create_access_token, get_current_admin
+from ..auth import verify_password, hash_password, create_access_token, get_current_admin, verify_token_str, security
 from ..config import settings
 from .products import format_product
 
@@ -134,9 +135,15 @@ def export_admin_orders_csv(
     search: Optional[str] = None,
     payment_status: Optional[str] = None,
     fulfillment_status: Optional[str] = None,
+    token: Optional[str] = None,
     db: Session = Depends(get_db),
-    admin_email: str = Depends(get_current_admin)
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(security)
 ):
+    token_str = credentials.credentials if credentials else token
+    if not token_str:
+        raise HTTPException(status_code=401, detail="Authentication token required")
+    admin_email = verify_token_str(token_str)
+
     query = db.query(Order)
     
     if search:
